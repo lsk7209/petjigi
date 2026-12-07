@@ -9,11 +9,15 @@ name: Deploy — Vercel Production
 #    VERCEL_GIT_DEPLOYED / VERCEL_GIT_FAILED / VERCEL_GIT_UNKNOWN 으로 기록한다. FAILED면 잡을 실패시킨다.
 # 마지막 'Report deploy state' 단계가 Job Summary에 실제 상태를 기록한다.
 
+# A merge runs verification only. Legacy Vercel release is a separate manual action.
+# Vercel's independent Git Integration, if active, is managed outside this workflow.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type DEPLOY_PETJIGI_VERCEL to deploy main to Vercel production"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -25,6 +29,7 @@ env:
 
 jobs:
   deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY_PETJIGI_VERCEL' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
