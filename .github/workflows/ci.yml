@@ -25,6 +25,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      - name: Verify deployment is opt-in
+        run: node --test scripts/verify-manual-deploy.test.mjs
+
       - name: Unit tests
         run: pnpm test
 

@@ -1,5 +1,5 @@
 import { measuredRoute } from "@/lib/db-measured-route";
-import { collectedDateLabel } from "@/lib/business-data-coverage";
+import { collectedDateLabel, sourceProvider } from "@/lib/business-data-coverage";
 import { VisitQuestions } from "@/components/business/visit-questions";
 import type { Metadata } from "next";
 import { publicContentCondition } from "@/lib/content-publication-sql";
@@ -166,7 +166,8 @@ async function BusinessDetailPage({
     .limit(3);
 
   const eligibility = evaluateDetailTarget(target, categoryId);
-  const syncedAt = business.lastSyncedAt?.slice(0, 10) ?? null;
+  const collectionLabel = collectedDateLabel(business.lastSyncedAt);
+  const syncedAt = collectionLabel === "확인되지 않음" ? null : collectionLabel;
   const staleAsOf = syncedAt && classifyListing(1, syncedAt).stale ? syncedAt : null;
   const schema = localBusinessSchema({ business, canonicalUrl: pageUrl });
   const breadcrumb = breadcrumbSchema([
@@ -292,9 +293,14 @@ async function BusinessDetailPage({
             )}
             <div className="flex gap-3">
               <dt className="text-[var(--brand-text-secondary)] w-16 shrink-0 font-medium">출처</dt>
-              <dd className="text-[var(--brand-text-secondary)] text-xs">공공데이터포털 (최신 동기화 기준)</dd>
+              <dd className="text-[var(--brand-text-secondary)] text-xs">{sourceProvider(business.source)}</dd>
+            </div>
+            <div className="flex gap-3">
+              <dt className="text-[var(--brand-text-secondary)] w-16 shrink-0 font-medium">수집일</dt>
+              <dd className="text-[var(--brand-text-secondary)] text-xs">{collectionLabel}</dd>
             </div>
           </dl>
+          <p className="mt-4 text-xs text-[var(--brand-text-secondary)]">주소와 연락처는 수집한 기록입니다. 수집일은 실제 영업을 확인한 날짜가 아닙니다. 방문 전 업체에 현재 주소·영업시간을 확인해 주세요.</p>
 
         </section>
 

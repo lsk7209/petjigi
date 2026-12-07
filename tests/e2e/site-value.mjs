@@ -106,7 +106,13 @@ try {
           const section = page.locator('[data-visit-questions]');
           assert.ok(await section.isVisible());
           assert.match(await section.innerText(), /공공데이터의 수집일은 업체의 현재 영업 상태를 확인한 날짜가 아닙니다/);
-          if (path.startsWith('/vet/')) assert.match(await page.locator('section[aria-label="데이터 범위"]').innerText(), /2026-08-01/);
+          if (path.startsWith('/vet/')) {
+            assert.match(await page.locator('section[aria-label="데이터 범위"]').innerText(), /2026-08-01/);
+            const basic = await page.locator('section[aria-label="기본 정보"]').innerText();
+            assert.match(basic, /수집일\s+2026-08-01/);
+            assert.match(basic, /실제 영업을 확인한 날짜가 아닙니다/);
+            assert.doesNotMatch(basic, /최신 동기화 기준/);
+          }
           await noOverflow(page);
           await page.screenshot({ path: resolve(screenshots, `${width}-${path.startsWith('/vet/') ? 'detail' : 'listing'}.png`), fullPage: true });
         });
