@@ -134,6 +134,8 @@ export default async function CategoryPage({
     getCachedCategoryBlogPosts(cat.id),
   ]);
   const desc = CATEGORY_DESCRIPTIONS[slug];
+  const hasWalkingSupplies = slug === "care";
+  const CategoryIntro = hasWalkingSupplies ? "article" : "header";
   const emoji = CATEGORY_EMOJI[slug] ?? "📌";
 
   const breadcrumb = breadcrumbSchema([
@@ -213,7 +215,7 @@ export default async function CategoryPage({
             </nav>
 
             {/* 헤더 */}
-            <header className="mb-6 sm:mb-8">
+            <CategoryIntro className="mb-6 sm:mb-8">
               <div className="flex items-center gap-3 mb-2 sm:mb-3">
                 <span className="text-3xl sm:text-4xl" role="img" aria-label={cat.name}>{emoji}</span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--brand-text)] tracking-tight" data-speakable>
@@ -228,7 +230,24 @@ export default async function CategoryPage({
                   {desc.detail}
                 </p>
               )}
-            </header>
+              {hasWalkingSupplies && (
+                <section
+                  itemProp="articleBody"
+                  data-category={slug}
+                  aria-labelledby="walking-supplies-heading"
+                  className="mt-5 max-w-2xl"
+                >
+                  <h2 id="walking-supplies-heading" className="mb-2 text-lg font-bold">
+                    산책 준비물과 배변봉투
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[var(--brand-text-secondary)]">
+                    산책 전에는 목줄과 배변봉투를 챙기세요. 배변봉투 케이스는 산책 중 한 손으로 봉투를
+                    꺼내기 쉬운지, 휴대용 리필봉투의 크기가 맞는지 확인하세요. 사용한 봉투는 밀봉해
+                    지정된 장소에 버리세요.
+                  </p>
+                </section>
+              )}
+            </CategoryIntro>
             <OwnerJourneys category={slug} />
 
             <YmylDisclaimer categoryId={cat.id} />
